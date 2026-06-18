@@ -1,0 +1,5 @@
+export { default as H1 } from "./h1.svelte"
+export { default as H2 } from "./h2.svelte"
+export { default as H3 } from "./h3.svelte"
+export { default as P } from "./p.svelte"
+export { default as Ul } from "./ul.svelte"
