@@ -74,10 +74,5 @@
     "runed": "^0.37.1",
     "tailwindcss": "^4.3.0",
     "valibot": "^1.4.1"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
   }
 }

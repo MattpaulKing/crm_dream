@@ -22,7 +22,7 @@
 	import { dialogContextGet } from '$lib/components/ui/dialog';
 	import { page } from '$app/state';
 
-	let { groupUserId, groupId, id, role }: Awaited<ReturnType<typeof groupUsersGet>>[number] =
+	let { groupUserId, groupId, id, create, read, update, delete }: Awaited<ReturnType<typeof groupUsersGet>>[number] =
 		$props();
 	let dialog = dialogContextGet();
 	async function openGroupUserUpdateDialog() {
@@ -34,7 +34,10 @@
 					id: groupUserId,
 					userId: id,
 					groupId,
-					role
+					create,
+          read,
+          update,
+          delete
 				},
 				lookups: {
 					users: await usersGet(),
@@ -61,7 +64,7 @@
 			<DropdownMenuLabel>Actions</DropdownMenuLabel>
 			<DropdownMenuItem onclick={async () => await openGroupUserUpdateDialog()}>
 				<UserPenIcon />
-				Edit User Role
+				Edit User Permissions
 			</DropdownMenuItem>
 			<form {...groupUserDeleteForm}>
 				<DropdownMenuItem variant="destructive">

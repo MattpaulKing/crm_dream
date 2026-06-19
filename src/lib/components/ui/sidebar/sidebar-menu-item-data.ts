@@ -10,7 +10,7 @@ export const usersSidebarMenuItems: SidebarMenuItemGroup = {
   label: 'Me',
   items: [
     { label: 'Profile', url: '/me', icon: UsersIcon },
-    { label: 'My Groups', url: '/groups', icon: UsersIcon },
+    { label: 'My Access', url: '/access', icon: UsersIcon },
     { label: 'Settings', url: '/me/settings', icon: SettingsIcon }
   ]
 }
