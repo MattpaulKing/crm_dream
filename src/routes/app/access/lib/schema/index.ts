@@ -2,6 +2,7 @@ import { createdAtSchema } from "$lib/schemas"
 import { relations } from "drizzle-orm"
 import { boolean, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
 import { createInsertSchema } from "drizzle-valibot"
+import * as v from "valibot"
 
 export const accessTypesEnum = pgEnum("access_type_enum", ["app", "feature", "entity"])
 export const accessEnum = pgEnum("user_access_enum", ["create", "read", "update", "delete"])
@@ -12,7 +13,7 @@ export const accessTypes = pgTable('access_types', {
   label: text("label").notNull().unique(),
   accessType: accessTypesEnum("access_type").notNull()
 });
-export const accessSchema = createInsertSchema(accessTypes, {
+export const accessTypesSchema = createInsertSchema(accessTypes, {
   createdAt: createdAtSchema()
 })
 
@@ -27,7 +28,11 @@ export const usersAccess = pgTable('users_access', {
   delete: boolean("delete").default(false),
 })
 export const usersAccessSchema = createInsertSchema(usersAccess, {
-  createdAt: createdAtSchema()
+  createdAt: createdAtSchema(),
+  create: v.optional(v.boolean(), false),
+  read: v.optional(v.boolean(), false),
+  update: v.optional(v.boolean(), false),
+  delete: v.optional(v.boolean(), false),
 })
 
 export const accessTypesRelations = relations(accessTypes, ({ many }) => ({
@@ -45,6 +50,10 @@ export const users = pgTable('users', {
   firstName: text('first_name').notNull(),
   lastName: text('last_name').notNull()
 });
+
+export const usersRelations = relations(users, ({ many }) => ({
+  usersAccess: many(usersAccess)
+}))
 
 export type User = typeof users.$inferSelect;
 

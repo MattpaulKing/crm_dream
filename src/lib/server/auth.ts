@@ -1,5 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import { eq, getTableColumns } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { sha256 } from '@oslojs/crypto/sha2';
 import { encodeBase64url, encodeHexLowerCase } from '@oslojs/encoding';
 import { db } from '$lib/server/db';
@@ -47,17 +47,12 @@ export async function validateSessionToken(token: string) {
   let session = result.session
   let user = {
     ...result.user,
-    groups: await db
-      .query.groups.findMany({
-        with: {
-          groupUsers: {
-            where: eq(table.groupUsers.userId, result.user.id)
-          }
-        }
-      }).then(res => res.map(row => {
-        const { groupUsers, ...group } = row
-        return { ...group, role: groupUsers[0].role }
-      }))
+    access: await db.query.usersAccess.findMany({
+      with: {
+        accessTypes: {}
+      },
+      where: eq(table.usersAccess.userId, result.user.id)
+    })
   }
 
   const sessionExpired = Date.now() >= session.expiresAt.getTime();

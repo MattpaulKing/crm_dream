@@ -31,7 +31,7 @@
 	import { page } from '$app/state';
 	import { CommandLinkItem } from '$src/lib/components/ui/command/index.js';
 	import { setToasts } from '$src/lib/components/ui/toast/toastCtx.svelte.js';
-	import { setUser } from './app/groups/lib/state-global/userCtx.svelte.js';
+	import { setUser } from './app/access/lib/state-global/userCtx.svelte.js';
 
 	let { data, children } = $props();
 
@@ -42,7 +42,7 @@
 		me: {
 			label: 'Me',
 			items: [
-				{ label: 'My Groups', url: '/app/groups', icon: UsersIcon },
+				{ label: 'Access', url: '/app/access', icon: UsersIcon },
 				{ label: 'Log Out', url: '/auth/logout', icon: LogOutIcon }
 			]
 		}

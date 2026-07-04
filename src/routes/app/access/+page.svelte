@@ -7,19 +7,10 @@
 		CardHeader,
 		CardTitle
 	} from '$lib/components/ui/card/index.js';
-	import { EllipsisIcon, FileSpreadsheetIcon, PlusIcon } from '@lucide/svelte';
-	import {
-		groupUsersGet,
-		GroupForm,
-		groupCreate,
-		groupTypesGet,
-		groupUsersTableColumnsCreate,
-		type GroupUsersTableFilterOptions,
-		isGroupActionPermitted
-	} from './lib/index.js';
+	import { EllipsisIcon, FileSpreadsheetIcon } from '@lucide/svelte';
+	import { usersAccessGetFlat } from './lib/index.js';
 	import { DataTable, DataTableProvider } from '$lib/components/ui/data-table/index.js';
 	import { Dialog, DialogContent, dialogContextCreate } from '$lib/components/ui/dialog/index.js';
-	import { page } from '$app/state';
 	import {
 		DropdownMenu,
 		DropdownMenuContent,
@@ -30,34 +21,20 @@
 	} from '$lib/components/ui/dropdown-menu/index.js';
 	import { exportTable } from '$src/lib/index.js';
 	import { getUser } from './lib/state-global/userCtx.svelte.js';
+	import { usersAccessTableColumnsCreate } from './lib/components/usersAccessTableColumns.js';
+	import { accessTypesSchema } from './lib/schema/index.js';
 
 	let dialog = dialogContextCreate();
 	let user = getUser();
 
-	groupCreate.enhance(async (form) => {
-		try {
-			if ((await form.submit()) && form.result) {
-				user.groups.push(form.result.data);
-			}
-		} catch (e) {
-			console.log(e);
-		}
+	let usersAccessRows = $derived(await usersAccessGetFlat());
+	let usersAccessFilters = $derived.by(() => {
+		let accessTypeLabels = Array.from(new Set(usersAccessRows.map((row) => row.label))) as string[];
+		return {
+			accessTypeLabels,
+			accessTypes: accessTypesSchema.entries.accessType.options
+		};
 	});
-
-	async function openGroupCreateDialog() {
-		dialog.add({
-			component: GroupForm,
-			props: {
-				form: groupCreate,
-				lookups: {
-					groupType: await groupTypesGet().then((groupTypes) =>
-						groupTypes.map(({ groupType }) => ({ id: groupType, label: groupType }))
-					)
-				}
-			},
-			href: `${page.url.pathname}?dialog=form&form=groupCreate`
-		});
-	}
 </script>
 
 <Dialog
@@ -76,22 +53,14 @@
 
 <div class="flex flex-col w-full h-full">
 	<DataTableProvider
-		{...await groupUsersGet().then((groupUsers) => {
-			let filters: GroupUsersTableFilterOptions = {
-				groupLabel: Array.from(new Set(groupUsers.map(({ groupLabel }) => groupLabel))),
-				role: Array.from(new Set(groupUsers.map(({ role }) => role)))
-			};
-			return {
-				data: groupUsers,
-				columns: groupUsersTableColumnsCreate(filters)
-			};
-		})}
+		data={usersAccessRows}
+		columns={usersAccessTableColumnsCreate(usersAccessFilters)}
 	>
 		{#snippet child({ table })}
 			<Card class="lg:max-w-3xl">
 				<CardHeader>
 					<CardTitle class="text-nowrap text-lg font-bold">
-						<h1 class="text-2xl font-bold">Groups</h1>
+						<h1 class="text-2xl font-bold">User Access</h1>
 					</CardTitle>
 					<CardAction>
 						<DropdownMenu>
@@ -105,24 +74,14 @@
 							</DropdownMenuTrigger>
 							<DropdownMenuContent>
 								<DropdownMenuGroup>
-									<DropdownMenuLabel>Groups</DropdownMenuLabel>
-									{#if isGroupActionPermitted({ user, action: 'groupCreate' })}
-										<DropdownMenuItem onclick={async () => openGroupCreateDialog()}>
-											<PlusIcon />
-											<span class="">Group</span>
-										</DropdownMenuItem>
-									{/if}
+									<DropdownMenuLabel>User Access</DropdownMenuLabel>
 									<DropdownMenuItem
 										onclick={() => {
 											exportTable({
-												filename: 'Group Users.csv',
-												rows: table.getGroupedRowModel().rows.map(({ original: row }) => ({
-													'Group Label': row.groupLabel,
-													'First Name': row.firstName,
-													'Last Name': row.lastName,
-													Role: row.role
-												}))
+												filename: 'Users Access.csv',
+												rows: []
 											});
+											//TODO: fix rows
 										}}
 									>
 										<FileSpreadsheetIcon />
